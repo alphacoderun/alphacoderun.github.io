@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiplication Invaders — Galactic Times Tables Arcade</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-stars" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <div class="brand" id="brand-home" role="button" tabindex="0" title="Return to Mission Select">
+      <span class="brand-icon" aria-hidden="true">👾</span>
+      <div>
+        <h1 class="brand-title">MULTIPLICATION INVADERS</h1>
+        <p class="brand-subtitle">Galactic Times Tables Defense (1× to 12×)</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" id="btn-nav-menu" class="nav-btn active">
+        🚀 Missions
+      </button>
+      <button type="button" id="btn-nav-trophies" class="nav-btn">
+        🏆 Trophy Room <span id="nav-trophy-count" class="pill-badge">0/16</span>
+      </button>
+      <button type="button" id="btn-mute" class="nav-btn mute-btn" aria-pressed="false">
+        🔊 Sound: ON
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ==================== SCREEN 1: MISSION SELECT ==================== -->
+    <section id="menu-screen" class="screen active" aria-label="Mission Select">
+      <div class="hero-card">
+        <div class="hero-info">
+          <h2>Defend Earth with Multiplication Power!</h2>
+          <ul class="rules-list">
+            <li>🎯 <strong>Auto-Lock Targeting:</strong> Your laser automatically aims at the <strong>highlighted closest &amp; lowest alien ship</strong>.</li>
+            <li>⌨️ <strong>Type for Bonus Points:</strong> Type digits + press <kbd>Enter</kbd> for <strong>175 pts</strong> (vs <strong>100 pts</strong> using answer buttons)!</li>
+            <li>🔥 <strong>Streak &amp; Shield Repair:</strong> Build combos up to <strong>×4</strong> and hit an <strong>8-answer streak</strong> to restore <strong>+1 Health Point</strong>!</li>
+            <li>🛡️ <strong>Stay Sharp:</strong> Wrong answers or ships reaching the bottom cost <strong>1 HP</strong>. If all HP is lost—or the <strong>last alien ship</strong> reaches the bottom—it's Game Over!</li>
+          </ul>
+        </div>
+        <div class="launch-box">
+          <div class="selected-mission-label">READY TO LAUNCH</div>
+          <div id="selected-mission-title" class="selected-mission-title">Level 1 — ×1 Times Table</div>
+          <div id="selected-mission-desc" class="selected-mission-desc">2 Waves of 6 Alien Ships • Warm-Up Sector</div>
+          <button type="button" id="btn-start-selected" class="primary-cta-btn">
+            🚀 Launch Mission
+          </button>
+          <div class="launch-hint">Choose any unlocked mission below, or launch right from Level 1!</div>
+        </div>
+      </div>
+
+      <!-- Standard Levels 1-12 -->
+      <div class="sector-block">
+        <div class="sector-header">
+          <div>
+            <h3>🪐 Cadet &amp; Commander Sectors (Levels 1 – 12)</h3>
+            <p class="sector-desc">Arranged from easiest to hardest times tables. Boss battles await on Levels 3, 6, 9, and 12!</p>
+          </div>
+          <span id="standard-progress-badge" class="sector-badge">0 / 12 Completed</span>
+        </div>
+        <div id="standard-levels-grid" class="levels-grid"></div>
+      </div>
+
+      <!-- Master Levels 1-3 -->
+      <div class="sector-block master-sector">
+        <div class="sector-header">
+          <div>
+            <h3>⚡ Master Sectors (Master Levels 1 – 3)</h3>
+            <p class="sector-desc">16 ships in 2 waves of 8 across 3 rows (4 facts per table) + Unique Sector Bosses! Unlocks after completing Levels 1–12.</p>
+          </div>
+          <span id="master-progress-badge" class="sector-badge locked-badge">🔒 Complete Levels 1–12</span>
+        </div>
+        <div id="master-levels-grid" class="levels-grid master-grid"></div>
+      </div>
+
+      <!-- Grand Master Level -->
+      <div class="sector-block grand-sector">
+        <div class="sector-header">
+          <div>
+            <h3>👑 Galactic Apex (Grand Master Level)</h3>
+            <p class="sector-desc">All tables 1× to 12× (36 ships across 3 waves, 3 facts per table) + The Galactic Emperor Boss! Unlocks after completing all 3 Master Levels.</p>
+          </div>
+          <span id="grand-progress-badge" class="sector-badge locked-badge">🔒 Complete Master 1–3</span>
+        </div>
+        <div id="grand-master-container" class="levels-grid grand-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: ACTIVE GAMEPLAY ==================== -->
+    <section id="game-screen" class="screen" aria-label="Gameplay Arena">
+      <div class="hud-bar">
+        <div class="hud-cell hud-mission">
+          <span class="hud-label">MISSION</span>
+          <span id="hud-level-name" class="hud-value">Level 1 (×1)</span>
+          <span id="hud-wave-info" class="hud-sub">Wave 1 / 2</span>
+        </div>
+
+        <div class="hud-cell hud-health">
+          <span class="hud-label">SHIELD HP</span>
+          <div id="hud-hearts" class="hearts-row" aria-label="Health Points"></div>
+          <span id="hud-hp-text" class="hud-sub">5 / 5 HP</span>
+        </div>
+
+        <div class="hud-cell hud-score-box">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value score-num">0</span>
+          <span id="hud-accuracy-live" class="hud-sub">Accuracy: 100%</span>
+        </div>
+
+        <div class="hud-cell hud-streak-box">
+          <span class="hud-label">STREAK &amp; REPAIR</span>
+          <div class="streak-top-row">
+            <span id="hud-multiplier" class="multiplier-pill">×1</span>
+            <span id="hud-streak-count" class="streak-text">0 Streak</span>
+          </div>
+          <div class="repair-meter-wrap" title="8 consecutive hits restores 1 lost HP!">
+            <div id="hud-repair-pips" class="repair-pips"></div>
+            <span id="hud-repair-label" class="hud-sub">0/8 to +1 HP</span>
+          </div>
+        </div>
+
+        <div class="hud-cell hud-stopwatch">
+          <span class="hud-label">STOPWATCH</span>
+          <span id="hud-timer" class="hud-value timer-mono">00:00.00</span>
+          <span id="hud-best-time" class="hud-sub">Best: --:--.--</span>
+        </div>
+
+        <div class="hud-cell hud-controls">
+          <button type="button" id="btn-pause" class="hud-action-btn">⏸ Pause</button>
+          <button type="button" id="btn-quit-game" class="hud-action-btn subtle">✖ Quit</button>
+        </div>
+      </div>
+
+      <!-- Locked Target / Boss Status Strip -->
+      <div class="arena-status-bar">
+        <div class="target-readout">
+          <span class="target-tag">🎯 TARGET LOCKED (LOWEST &amp; CLOSEST):</span>
+          <span id="hud-target-equation" class="target-equation">Ready...</span>
+        </div>
+        <div id="boss-hud" class="boss-hud hidden">
+          <span id="boss-name-label" class="boss-name">BOSS</span>
+          <div class="boss-hp-track">
+            <div id="boss-hp-fill" class="boss-hp-fill"></div>
+          </div>
+          <span id="boss-hp-text" class="boss-hp-text">8 / 8</span>
+        </div>
+      </div>
+
+      <!-- Canvas Wrapper -->
+      <div class="canvas-stage">
+        <canvas id="game-canvas" width="920" height="450"></canvas>
+
+        <!-- Pause Overlay -->
+        <div id="pause-overlay" class="canvas-overlay hidden" role="dialog" aria-modal="true" aria-label="Game Paused">
+          <div class="overlay-card">
+            <h2>⏸ GAME PAUSED</h2>
+            <p>Stopwatch is paused. Take a breather, Commander!</p>
+            <div class="overlay-stats">
+              <span>Elapsed: <strong id="pause-time-label">00:00.00</strong></span>
+              <span>Score: <strong id="pause-score-label">0</strong></span>
+            </div>
+            <div class="overlay-actions">
+              <button type="button" id="btn-resume" class="primary-cta-btn">▶ Resume Mission</button>
+              <button type="button" id="btn-restart-paused" class="secondary-btn">🔄 Restart Level</button>
+              <button type="button" id="btn-menu-paused" class="secondary-btn">🏠 Mission Select</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player Answer Controls: Typed Input + Answer Buttons -->
+      <div class="controls-deck">
+        <div class="typed-panel">
+          <div class="typed-header">
+            <span class="typed-badge">⌨️ TYPE ANSWER (+75% BONUS POINTS!)</span>
+            <span class="typed-hint">Use keyboard <kbd>0-9</kbd> + <kbd>Enter</kbd></span>
+          </div>
+          <form id="typed-form" class="typed-form" autocomplete="off">
+            <input
+              type="text"
+              id="typed-input"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="4"
+              placeholder="Type..."
+              aria-label="Type multiplication answer"
+            />
+            <button type="button" id="btn-clear-typed" class="clear-typed-btn" title="Clear typed digits">⌫</button>
+            <button type="submit" id="btn-fire-typed" class="fire-typed-btn">⚡ FIRE</button>
+          </form>
+        </div>
+
+        <div class="buttons-panel">
+          <div class="buttons-header">
+            <span>🔘 QUICK-FIRE ANSWER CANNONS (Click an answer to shoot the highlighted ship)</span>
+          </div>
+          <div id="answer-buttons-grid" class="answer-buttons-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: LEVEL COMPLETE & MEDAL ==================== -->
+    <section id="victory-screen" class="screen" aria-label="Level Complete">
+      <div class="result-card victory-card">
+        <div id="new-record-banner" class="new-record-banner hidden">
+          🎺 NEW PERSONAL SPEED RECORD! MEDAL UPGRADED! 🎺
+        </div>
+        <div id="unlock-announcement" class="unlock-announcement hidden"></div>
+
+        <h2 id="victory-heading" class="result-title">MISSION ACCOMPLISHED!</h2>
+        <p id="victory-subtitle" class="result-subtitle">Sector Secured!</p>
+
+        <div class="medal-showcase">
+          <div id="victory-medal-graphic" class="medal-emblem tier-gold" aria-hidden="true">
+            <span class="medal-ribbon"></span>
+            <div class="medal-disc">
+              <span id="victory-medal-icon" class="medal-icon">🏅</span>
+              <span id="victory-medal-tier" class="medal-tier-label">GOLD</span>
+            </div>
+          </div>
+          <div class="medal-details">
+            <h3 id="victory-medal-name">Star Defender Medal</h3>
+            <div class="stats-grid">
+              <div class="stat-box highlight">
+                <span class="stat-label">Completion Speed</span>
+                <span id="victory-speed" class="stat-val mono">00:25.40</span>
+                <span id="victory-speed-delta" class="stat-delta">First Clear!</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Final Score</span>
+                <span id="victory-score" class="stat-val">1,850</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Accuracy</span>
+                <span id="victory-accuracy" class="stat-val">100%</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Completed Date &amp; Time</span>
+                <span id="victory-datetime" class="stat-val small-date">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Missed Facts Review -->
+        <div class="missed-review-box">
+          <h4>📘 Missed Facts Review</h4>
+          <div id="victory-missed-list" class="missed-list"></div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" id="btn-next-level" class="primary-cta-btn">⏭ Next Mission</button>
+          <button type="button" id="btn-replay-victory" class="secondary-btn">🔄 Replay (Beat Your Time!)</button>
+          <button type="button" id="btn-history-victory" class="secondary-btn">📜 Medal Run History</button>
+          <button type="button" id="btn-trophies-victory" class="secondary-btn">🏆 Trophy Room</button>
+          <button type="button" id="btn-menu-victory" class="secondary-btn">🏠 Mission Select</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: GAME OVER ==================== -->
+    <section id="gameover-screen" class="screen" aria-label="Game Over">
+      <div class="result-card gameover-card">
+        <h2 class="result-title danger-text">💥 MISSION FAILED — GAME OVER 💥</h2>
+        <p id="gameover-reason" class="result-subtitle">Your starfighter lost all shield health points!</p>
+
+        <div class="stats-grid compact">
+          <div class="stat-box">
+            <span class="stat-label">Time Survived</span>
+            <span id="gameover-time" class="stat-val mono">00:31.20</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Score</span>
+            <span id="gameover-score" class="stat-val">650</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Accuracy</span>
+            <span id="gameover-accuracy" class="stat-val">75%</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Best Streak</span>
+            <span id="gameover-streak" class="stat-val">4</span>
+          </div>
+        </div>
+
+        <div class="missed-review-box">
+          <h4>📘 Missed Facts Review (Practice These!)</h4>
+          <div id="gameover-missed-list" class="missed-list"></div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" id="btn-retry-gameover" class="primary-cta-btn">🔄 Try Mission Again</button>
+          <button type="button" id="btn-history-gameover" class="secondary-btn">📜 View Run History</button>
+          <button type="button" id="btn-menu-gameover" class="secondary-btn">🏠 Mission Select</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: SAVED TROPHY ROOM ==================== -->
+    <section id="trophy-screen" class="screen" aria-label="Saved Trophy Room">
+      <div class="trophy-header-card">
+        <div>
+          <h2>🏆 Galactic Trophy Room</h2>
+          <p>All unlocked medals, best completion speeds, scores, accuracies, and full run histories are automatically saved!</p>
+        </div>
+        <div class="trophy-header-actions">
+          <div class="trophy-summary-pill">
+            Medals Unlocked: <strong id="trophy-total-unlocked">0 / 16</strong>
+          </div>
+          <button type="button" id="btn-clear-trophies" class="danger-btn">
+            🗑️ Clear Trophy Room
+          </button>
+          <button type="button" id="btn-back-from-trophies" class="secondary-btn">
+            ⬅ Back to Missions
+          </button>
+        </div>
+      </div>
+
+      <div id="trophy-grid" class="trophy-grid"></div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: MEDAL RUN HISTORY ==================== -->
+  <div id="history-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+    <div class="modal-panel history-panel">
+      <div class="modal-header">
+        <div>
+          <h3 id="history-modal-title">📜 Medal Run History</h3>
+          <p id="history-modal-subtitle" class="modal-sub">Track your completion speed improvements across every attempt!</p>
+        </div>
+        <button type="button" id="btn-close-history" class="icon-close-btn" aria-label="Close History">✖</button>
+      </div>
+
+      <div id="history-summary-strip" class="history-summary-strip"></div>
+
+      <div id="history-speed-chart" class="history-chart-box hidden">
+        <div class="chart-title">⚡ Completed Run Speed Trend (Shorter bar = Faster time!)</div>
+        <div id="history-chart-bars" class="history-chart-bars"></div>
+      </div>
+
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Run #</th>
+              <th>Completion Speed</th>
+              <th>vs Previous</th>
+              <th>Accuracy</th>
+              <th>Score</th>
+              <th>Date &amp; Time</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-replay-from-history" class="primary-cta-btn">🚀 Play This Level</button>
+        <button type="button" id="btn-done-history" class="secondary-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CLEAR TROPHY ROOM CONFIRM ==================== -->
+  <div id="confirm-clear-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">
+    <div class="modal-panel confirm-panel">
+      <h3 id="clear-modal-title">⚠️ Clear Entire Trophy Room?</h3>
+      <p>
+        This will permanently delete <strong>all earned medals</strong> and <strong>all run histories</strong>.
+        Master Levels 1–3 and the Grand Master Level will also be <strong>re-locked</strong> so you can start fresh!
+      </p>
+      <div class="modal-footer">
+        <button type="button" id="btn-cancel-clear" class="secondary-btn">Cancel</button>
+        <button type="button" id="btn-confirm-clear" class="danger-btn">Yes, Clear Trophy Room &amp; History</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="storage.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

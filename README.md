@@ -3,7 +3,7 @@
 
 [Times Tables](https://alphacoderun.github.io/education/timestable/index.html)
 
-[Galactic Times Tables](https://alphacoderun.github.io/education/math/galactic-multiply/index.html)
+[Galactic Times Tables](https://alphacoderun.github.io/education/math/multiplication-invaders/index.html)
 
 
 
