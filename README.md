@@ -3,7 +3,9 @@
 
 [Times Tables](https://alphacoderun.github.io/education/timestable/index.html)
 
-[Cosmic Times Tables](https://alphacoderun.github.io/education/math/cosmic_times_multiplication_invaders.html)
+[Galactic Times Tables](https://alphacoderun.github.io/education/math/galactic-multiply/index.html)
+
+
 
 [AI Development](https://alphacoderun.github.io/aidev/software_factory.md)
 
