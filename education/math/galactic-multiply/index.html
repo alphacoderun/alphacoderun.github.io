@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galactic Math Invaders — Multiplication 1 to 12</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Arcade Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🚀</span>
+        <div>
+          <h1 class="brand-title">GALACTIC MATH INVADERS</h1>
+          <p class="brand-subtitle">Master Times Tables 1–12 &amp; Defend the Galaxy!</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnOpenTrophies" class="nav-btn trophy-nav-btn" type="button" title="Open Saved Trophy Room">
+          🏆 Trophy Room <span id="trophyCountBadge" class="badge">0/16</span>
+        </button>
+        <button id="btnOpenDownload" class="nav-btn download-nav-btn" type="button" title="Download Game Code &amp; Artifacts">
+          ⬇ Download Game
+        </button>
+        <button id="btnMute" class="nav-btn mute-btn" type="button" aria-pressed="false" title="Toggle Retro Sound Effects">
+          🔊 Sound ON
+        </button>
+      </div>
+    </header>
+
+    <!-- START / LEVEL SELECT SCREEN -->
+    <main id="menuScreen" class="screen active" aria-label="Main Menu and Level Selection">
+      <div class="menu-hero">
+        <div class="hero-copy">
+          <div class="hero-pill">SPACE INVADERS MULTIPLICATION ACADEMY</div>
+          <h2>Choose Your Mission or Launch Right In!</h2>
+          <p>
+            Destroy the <strong>closest &amp; lowest highlighted alien ship</strong> by clicking an answer button or typing the product and pressing <kbd>Enter</kbd>.
+            Build an <strong>8-hit streak</strong> to repair <strong>+1 Shield HP</strong> and earn up to a <strong>×4</strong> score combo!
+          </p>
+          <div class="hero-cta-row">
+            <button id="btnStartSelected" class="primary-cta-btn" type="button">
+              ▶ LAUNCH MISSION: <span id="selectedLevelLabel">Level 1 (×1 Table)</span>
+            </button>
+            <button id="btnQuickDefault" class="secondary-cta-btn" type="button" title="Start from the beginning (Level 1)">
+              ↺ Start from Beginning
+            </button>
+          </div>
+        </div>
+        <div class="hero-rules-card">
+          <h3>Mission Briefing</h3>
+          <ul>
+            <li><strong>Auto-Lock Cannon:</strong> No manual aiming needed—your laser locks onto the highlighted closest &amp; lowest alien.</li>
+            <li><strong>Shields (HP):</strong> Wrong answers or aliens reaching the bottom cost <strong>1 HP</strong>.</li>
+            <li><strong>Boss Battles:</strong> Face Sector Bosses at Levels 3, 6, 9 &amp; 12, unique Master Bosses, and the Galactic Emperor!</li>
+            <li><strong>Speed Medals:</strong> Beat your personal best time on any replay to upgrade your medal with a celebration fanfare!</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Levels 1 to 12 -->
+      <section class="level-section">
+        <div class="section-header">
+          <h3>⭐ Standard Missions (Levels 1–12 — Ordered by Difficulty)</h3>
+          <span class="section-hint">Select any starting level (defaults to Level 1). Complete all 12 to unlock Master Levels!</span>
+        </div>
+        <div id="standardLevelsGrid" class="levels-grid standard-grid" role="listbox" aria-label="Levels 1 to 12"></div>
+      </section>
+
+      <!-- Master Levels 1 to 3 -->
+      <section class="level-section master-section">
+        <div class="section-header">
+          <h3>🔥 Master Missions (16 Ships • 3 Rows • Unique Bosses)</h3>
+          <span id="masterUnlockHint" class="section-hint lock-hint">🔒 Complete all Levels 1–12 to unlock Master Levels!</span>
+        </div>
+        <div id="masterLevelsGrid" class="levels-grid master-grid" role="listbox" aria-label="Master Levels 1 to 3"></div>
+      </section>
+
+      <!-- Grand Master Level -->
+      <section class="level-section grand-section">
+        <div class="section-header">
+          <h3>👑 Grand Master Mission (All Tables 1–12 • 3 Waves • Emperor Boss)</h3>
+          <span id="grandUnlockHint" class="section-hint lock-hint">🔒 Complete all 3 Master Levels to challenge the Emperor!</span>
+        </div>
+        <div id="grandLevelContainer" class="levels-grid grand-grid" role="listbox" aria-label="Grand Master Level"></div>
+      </section>
+    </main>
+
+    <!-- GAMEPLAY SCREEN -->
+    <main id="gameScreen" class="screen" aria-label="Gameplay Arena">
+      <!-- Live HUD -->
+      <div class="hud-bar">
+        <div class="hud-group">
+          <div class="hud-stat">
+            <span class="hud-label">MISSION</span>
+            <span id="hudLevelName" class="hud-value">Level 1 (×1)</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">WAVE</span>
+            <span id="hudWave" class="hud-value">1 / 2</span>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <div class="hud-stat">
+            <span class="hud-label">SCORE</span>
+            <span id="hudScore" class="hud-value score-val">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">STREAK &amp; COMBO</span>
+            <span id="hudStreak" class="hud-value combo-val">0 🔥 (×1)</span>
+          </div>
+          <div class="hud-stat shield-repair-stat" title="8 consecutive hits restores +1 lost HP!">
+            <span class="hud-label">REPAIR METER</span>
+            <div class="repair-pips" id="hudRepairPips" aria-label="Shield repair progress"></div>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <div class="hud-stat">
+            <span class="hud-label">SHIELDS (HP)</span>
+            <div id="hudHealth" class="hud-health" aria-live="polite"></div>
+          </div>
+          <div class="hud-stat stopwatch-stat">
+            <span class="hud-label">TIME <span id="hudBestTime" class="best-sub"></span></span>
+            <span id="hudTimer" class="hud-value timer-val">00:00.0</span>
+          </div>
+          <div class="hud-controls">
+            <button id="btnPause" class="hud-btn" type="button" title="Pause Game (P)">⏸ Pause</button>
+            <button id="btnMenuFromGame" class="hud-btn danger-outline" type="button" title="Return to Level Select">✖ Exit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Canvas Stage -->
+      <div class="canvas-wrapper">
+        <canvas id="gameCanvas" width="920" height="470"></canvas>
+
+        <!-- Pause Overlay (hides equations while paused & freezes timer) -->
+        <div id="pauseOverlay" class="canvas-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <div class="overlay-card">
+            <h2 id="pauseTitle">⏸ GAME PAUSED</h2>
+            <p>Stopwatch frozen at <strong id="pauseTimeReadout">00:00.0</strong></p>
+            <div class="overlay-btn-row">
+              <button id="btnResume" class="primary-cta-btn" type="button">▶ Resume Mission</button>
+              <button id="btnRestartPaused" class="secondary-cta-btn" type="button">↺ Restart Level</button>
+              <button id="btnQuitPaused" class="ghost-btn" type="button">🏠 Level Select</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Firing & Answer Control Deck -->
+      <section class="control-deck" aria-label="Answer Firing Controls">
+        <div class="target-and-type-bar">
+          <div class="target-lock-box" aria-live="polite">
+            <span class="target-tag">🎯 LOCKED TARGET</span>
+            <span id="activeEquationText" class="target-equation">— × — = ?</span>
+          </div>
+
+          <div class="type-fire-box">
+            <label for="answerInput" class="sr-only">Type answer and press Enter to fire</label>
+            <input
+              id="answerInput"
+              class="answer-input"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              autocomplete="off"
+              maxlength="4"
+              placeholder="Type answer…"
+            />
+            <button id="btnClearInput" class="deck-aux-btn" type="button" title="Backspace">⌫</button>
+            <button id="btnFireTyped" class="fire-typed-btn" type="button">⚡ FIRE</button>
+          </div>
+        </div>
+
+        <div id="answerButtonsGrid" class="answer-buttons-grid" role="group" aria-label="Quick Fire Answer Buttons"></div>
+      </section>
+    </main>
+
+    <!-- LEVEL COMPLETE / MEDAL MODAL -->
+    <div id="levelCompleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="completeTitle">
+      <div class="modal-card complete-card">
+        <div id="newRecordBanner" class="new-record-banner hidden">
+          🎉 NEW SPEED RECORD! MEDAL UPGRADED! 🎉
+        </div>
+        <h2 id="completeTitle">MISSION ACCOMPLISHED!</h2>
+        <p id="completeSubtitle" class="modal-subtitle"></p>
+
+        <div class="medal-showcase">
+          <div id="earnedMedalGraphic" class="medal-graphic"></div>
+          <div class="medal-stats">
+            <div class="medal-title-text" id="earnedMedalName">Star Medal</div>
+            <div class="stat-line"><span>⏱ Completion Speed:</span> <strong id="completeSpeed">00:00.00</strong></div>
+            <div class="stat-line" id="prevBestLine"><span>🏆 Personal Best:</span> <strong id="completeBestSpeed">00:00.00</strong></div>
+            <div class="stat-line"><span>⭐ Mission Score:</span> <strong id="completeScore">0</strong></div>
+            <div class="stat-line"><span>📅 Completed At:</span> <strong id="completeDateTime">—</strong></div>
+          </div>
+        </div>
+
+        <div id="unlockAnnouncement" class="unlock-banner hidden"></div>
+
+        <!-- Missed Facts Review -->
+        <div class="missed-review-section">
+          <h3>📘 Missed Facts Review</h3>
+          <div id="completeMissedList" class="missed-facts-list"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btnNextLevel" class="primary-cta-btn" type="button">▶ Next Mission</button>
+          <button id="btnReplayComplete" class="secondary-cta-btn" type="button">↺ Replay to Beat Time</button>
+          <button id="btnCompleteTrophies" class="ghost-btn" type="button">🏆 Trophy Room</button>
+          <button id="btnCompleteMenu" class="ghost-btn" type="button">🏠 Level Select</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="gameOverModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+      <div class="modal-card gameover-card">
+        <h2 id="gameOverTitle">💥 SHIELDS DEPLETED — GAME OVER</h2>
+        <p id="gameOverSubtitle" class="modal-subtitle">Your starfighter ran out of health points, Cadet—review your missed facts and try again!</p>
+
+        <div class="gameover-summary">
+          <div><span>Mission:</span> <strong id="goLevelName">—</strong></div>
+          <div><span>Final Score:</span> <strong id="goScore">0</strong></div>
+          <div><span>Time Survived:</span> <strong id="goTime">00:00.0</strong></div>
+        </div>
+
+        <!-- Missed Facts Review -->
+        <div class="missed-review-section">
+          <h3>📘 Missed Facts Review</h3>
+          <div id="gameOverMissedList" class="missed-facts-list"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btnRetryGameOver" class="primary-cta-btn" type="button">↺ Retry Mission</button>
+          <button id="btnGameOverMenu" class="secondary-cta-btn" type="button">🏠 Choose Another Level</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TROPHY ROOM MODAL -->
+    <div id="trophyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="trophyRoomTitle">
+      <div class="modal-card wide-modal">
+        <div class="modal-header-row">
+          <div>
+            <h2 id="trophyRoomTitle">🏆 GALACTIC TROPHY ROOM</h2>
+            <p class="modal-subtitle">Medals saved automatically on this device. Replay any mission faster to upgrade your medal!</p>
+          </div>
+          <button id="btnCloseTrophies" class="icon-close-btn" type="button" aria-label="Close Trophy Room">✕</button>
+        </div>
+
+        <div id="trophyGrid" class="trophy-grid"></div>
+
+        <div class="trophy-footer">
+          <button id="btnClearTrophiesPrompt" class="danger-btn" type="button">🗑 Clear Trophy Room &amp; Reset Locks</button>
+          <button id="btnCloseTrophiesBottom" class="secondary-cta-btn" type="button">Close</button>
+        </div>
+
+        <!-- Inline Confirmation Box for Clearing Trophy Room -->
+        <div id="clearConfirmBox" class="confirm-strip hidden">
+          <p><strong>Are you sure?</strong> This will erase all earned medals, speed histories, and re-lock all Master &amp; Grand Master levels.</p>
+          <div class="confirm-strip-btns">
+            <button id="btnConfirmClearYes" class="danger-btn" type="button">Yes, Clear Everything</button>
+            <button id="btnConfirmClearNo" class="ghost-btn" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEDAL SPEED HISTORY MODAL -->
+    <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+      <div class="modal-card history-card">
+        <div class="modal-header-row">
+          <div>
+            <h2 id="historyModalTitle">⏱ Completion Speed History</h2>
+            <p id="historyModalSubtitle" class="modal-subtitle"></p>
+          </div>
+          <button id="btnCloseHistory" class="icon-close-btn" type="button" aria-label="Close Speed History">✕</button>
+        </div>
+
+        <div id="historyTrendSummary" class="history-trend-summary"></div>
+        <div id="historyTableContainer" class="history-table-wrap"></div>
+
+        <div class="modal-actions">
+          <button id="btnReplayFromHistory" class="primary-cta-btn" type="button">▶ Replay This Mission</button>
+          <button id="btnCloseHistoryBottom" class="secondary-cta-btn" type="button">Back to Trophy Room</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOWNLOAD GAME & ARTIFACTS MODAL -->
+    <div id="downloadModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
+      <div class="modal-card">
+        <div class="modal-header-row">
+          <div>
+            <h2 id="downloadModalTitle">⬇ Download Game Code &amp; Artifacts</h2>
+            <p class="modal-subtitle">100% self-contained HTML5 Canvas, SVG &amp; Web Audio API — zero external dependencies.</p>
+          </div>
+          <button id="btnCloseDownload" class="icon-close-btn" type="button" aria-label="Close Download Dialog">✕</button>
+        </div>
+
+        <div class="download-options">
+          <div class="download-option-card">
+            <h3>📦 Complete Static Web Bundle (.zip)</h3>
+            <p>Contains <code>index.html</code>, <code>styles.css</code>, <code>game.js</code>, and <code>README.txt</code> ready for any static web server.</p>
+            <button id="btnDownloadZip" class="primary-cta-btn" type="button">⬇ Download Source Bundle (.zip)</button>
+          </div>
+
+          <div class="download-option-card">
+            <h3>🕹 Standalone Single-File Game (.html)</h3>
+            <p>All game code, styles, graphics, and sound effects packed into one offline-playable HTML file.</p>
+            <button id="btnDownloadStandalone" class="secondary-cta-btn" type="button">⬇ Download Single-File Game (.html)</button>
+          </div>
+
+          <div class="download-individual">
+            <span>Individual source files:</span>
+            <a href="index.html" download="index.html" class="file-dl-link">index.html</a>
+            <a href="styles.css" download="styles.css" class="file-dl-link">styles.css</a>
+            <a href="game.js" download="game.js" class="file-dl-link">game.js</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
